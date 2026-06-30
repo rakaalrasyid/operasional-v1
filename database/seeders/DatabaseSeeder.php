@@ -10,6 +10,7 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             OfficeLocationSeeder::class,
+            AdminUserSeeder::class,
         ]);
     }
 }

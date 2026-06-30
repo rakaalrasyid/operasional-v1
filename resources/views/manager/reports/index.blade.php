@@ -1,169 +1,331 @@
 <x-app-layout>
-    <x-slot name="header">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <div>
-                <h2 class="font-bold text-2xl text-gray-800 dark:text-gray-100">
-                    Report Karyawan
-                </h2>
-                <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                    Lihat, download, dan hapus report kerja karyawan.
-                </p>
-            </div>
+    <style>
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(18px);
+            }
 
-            <a href="{{ route('manager.dashboard') }}"
-               class="inline-flex items-center justify-center px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 transition">
-                Dashboard
-            </a>
+```
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .animate-fade-up {
+        animation: fadeUp 0.55s ease-out both;
+    }
+</style>
+
+<x-slot name="header">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+            <h2 class="font-extrabold text-2xl text-gray-800 dark:text-gray-100 leading-tight">
+                Report Karyawan
+            </h2>
+
+            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                Pantau laporan kerja karyawan berdasarkan nama, isi report, dan tanggal pengiriman.
+            </p>
         </div>
-    </x-slot>
 
-    <div class="py-6">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 px-4">
+        <a href="{{ route('manager.dashboard') }}"
+           class="inline-flex items-center justify-center px-4 py-2 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 transition">
+            Dashboard
+        </a>
+    </div>
+</x-slot>
 
-            @if (session('success'))
-                <div class="mb-5 p-4 bg-green-100 text-green-700 rounded-2xl border border-green-200">
-                    {{ session('success') }}
-                </div>
-            @endif
+<div class="py-6 bg-slate-100 dark:bg-slate-950 min-h-screen">
+    <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 px-4">
 
-            <div class="mb-6 rounded-3xl bg-gradient-to-br from-blue-600 via-indigo-700 to-slate-950 p-8 text-white shadow-xl animate-fade-up">
-                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+        @if (session('success'))
+            <div class="mb-5 p-4 rounded-2xl bg-green-50 text-green-700 border border-green-200 shadow-sm animate-fade-up">
+                {{ session('success') }}
+            </div>
+        @endif
+
+        @if (session('error'))
+            <div class="mb-5 p-4 rounded-2xl bg-red-50 text-red-700 border border-red-200 shadow-sm animate-fade-up">
+                {{ session('error') }}
+            </div>
+        @endif
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 animate-fade-up">
+            <div class="bg-white dark:bg-gray-800 rounded-3xl p-6 shadow-sm border border-slate-100 dark:border-slate-700">
+                <p class="text-sm text-slate-500 dark:text-slate-400">
+                    Total Report
+                </p>
+
+                <h3 class="mt-2 text-4xl font-extrabold text-slate-900 dark:text-white">
+                    {{ $totalReports }}
+                </h3>
+            </div>
+
+            <div class="bg-white dark:bg-gray-800 rounded-3xl p-6 shadow-sm border border-slate-100 dark:border-slate-700">
+                <p class="text-sm text-slate-500 dark:text-slate-400">
+                    Report Hari Ini
+                </p>
+
+                <h3 class="mt-2 text-4xl font-extrabold text-blue-600">
+                    {{ $todayReports }}
+                </h3>
+            </div>
+
+            <div class="bg-white dark:bg-gray-800 rounded-3xl p-6 shadow-sm border border-slate-100 dark:border-slate-700">
+                <p class="text-sm text-slate-500 dark:text-slate-400">
+                    Total Foto
+                </p>
+
+                <h3 class="mt-2 text-4xl font-extrabold text-green-600">
+                    {{ $totalPhotos }}
+                </h3>
+            </div>
+
+            <div class="bg-white dark:bg-gray-800 rounded-3xl p-6 shadow-sm border border-slate-100 dark:border-slate-700">
+                <p class="text-sm text-slate-500 dark:text-slate-400">
+                    Karyawan Melapor
+                </p>
+
+                <h3 class="mt-2 text-4xl font-extrabold text-purple-600">
+                    {{ $totalEmployeesWithReports }}
+                </h3>
+            </div>
+        </div>
+
+        <div class="mt-6 bg-white dark:bg-gray-800 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 animate-fade-up">
+            <form method="GET" action="{{ route('manager.reports.index') }}">
+                <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+                    <div class="md:col-span-2">
+                        <label for="search" class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-2">
+                            Cari Report
+                        </label>
+
+                        <input type="text"
+                               id="search"
+                               name="search"
+                               value="{{ $search }}"
+                               placeholder="Cari deskripsi, nama, atau email karyawan..."
+                               class="w-full rounded-2xl border-slate-300 dark:border-slate-700 dark:bg-slate-900 dark:text-white focus:border-blue-500 focus:ring-blue-500">
+                    </div>
+
                     <div>
-                        <p class="text-sm text-blue-100">OPERASIONAL V1</p>
-                        <h1 class="mt-2 text-3xl font-extrabold">Report Kerja</h1>
-                        <p class="mt-3 text-blue-100">
-                            Manager dapat melihat, download, dan menghapus report karyawan.
-                        </p>
+                        <label for="employee_id" class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-2">
+                            Karyawan
+                        </label>
+
+                        <select id="employee_id"
+                                name="employee_id"
+                                class="w-full rounded-2xl border-slate-300 dark:border-slate-700 dark:bg-slate-900 dark:text-white focus:border-blue-500 focus:ring-blue-500">
+                            <option value="">Semua Karyawan</option>
+
+                            @foreach ($employees as $employee)
+                                <option value="{{ $employee->id }}" {{ (string) $employeeId === (string) $employee->id ? 'selected' : '' }}>
+                                    {{ $employee->name }}
+                                </option>
+                            @endforeach
+                        </select>
                     </div>
 
-                    <div class="rounded-2xl bg-white/10 border border-white/10 p-5 min-w-[160px]">
-                        <p class="text-sm text-blue-100">Total Report</p>
-                        <h3 class="mt-2 text-4xl font-extrabold">{{ $reports->count() }}</h3>
+                    <div>
+                        <label for="date_from" class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-2">
+                            Dari Tanggal
+                        </label>
+
+                        <input type="date"
+                               id="date_from"
+                               name="date_from"
+                               value="{{ $dateFrom }}"
+                               class="w-full rounded-2xl border-slate-300 dark:border-slate-700 dark:bg-slate-900 dark:text-white focus:border-blue-500 focus:ring-blue-500">
                     </div>
+
+                    <div>
+                        <label for="date_to" class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-2">
+                            Sampai Tanggal
+                        </label>
+
+                        <input type="date"
+                               id="date_to"
+                               name="date_to"
+                               value="{{ $dateTo }}"
+                               class="w-full rounded-2xl border-slate-300 dark:border-slate-700 dark:bg-slate-900 dark:text-white focus:border-blue-500 focus:ring-blue-500">
+                    </div>
+                </div>
+
+                <div class="mt-5 flex flex-col sm:flex-row gap-3 sm:justify-end">
+                    <button type="submit"
+                            class="inline-flex items-center justify-center px-6 py-3 rounded-2xl bg-blue-600 text-white text-sm font-bold hover:bg-blue-700 transition">
+                        Filter
+                    </button>
+
+                    <a href="{{ route('manager.reports.index') }}"
+                       class="inline-flex items-center justify-center px-6 py-3 rounded-2xl bg-slate-200 text-slate-700 text-sm font-bold hover:bg-slate-300 transition">
+                        Reset
+                    </a>
+                </div>
+            </form>
+        </div>
+
+        <div class="mt-6 bg-white dark:bg-gray-800 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-700 overflow-hidden animate-fade-up">
+            <div class="p-6 border-b border-slate-100 dark:border-slate-700 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <div>
+                    <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">
+                        Daftar Report Kerja
+                    </h3>
+
+                    <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                        Menampilkan {{ $reports->total() }} data berdasarkan filter saat ini.
+                    </p>
+                </div>
+
+                <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">
+                    <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+                    Report Karyawan
                 </div>
             </div>
 
-            <div class="space-y-5">
-                @forelse ($reports as $report)
-                    <div class="bg-white dark:bg-gray-800 rounded-3xl shadow-sm border border-gray-100 dark:border-gray-700 p-6 animate-fade-up">
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-slate-100 dark:divide-slate-700">
+                    <thead class="bg-slate-50 dark:bg-slate-900">
+                        <tr>
+                            <th class="px-6 py-4 text-left text-xs font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                                Karyawan
+                            </th>
 
-                        <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-5">
-                            <div class="min-w-0 flex-1">
-                                <div class="flex items-center gap-3">
-                                    <div class="w-12 h-12 rounded-2xl bg-blue-50 dark:bg-blue-900/30 flex items-center justify-center shrink-0">
-                                        <span class="font-bold text-blue-600 dark:text-blue-300">
-                                            {{ strtoupper(substr($report->employee ? $report->employee->name : 'K', 0, 1)) }}
-                                        </span>
+                            <th class="px-6 py-4 text-left text-xs font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                                Deskripsi Report
+                            </th>
+
+                            <th class="px-6 py-4 text-left text-xs font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                                Foto
+                            </th>
+
+                            <th class="px-6 py-4 text-left text-xs font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                                Tanggal Kirim
+                            </th>
+
+                            <th class="px-6 py-4 text-right text-xs font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                                Aksi
+                            </th>
+                        </tr>
+                    </thead>
+
+                    <tbody class="bg-white dark:bg-gray-800 divide-y divide-slate-100 dark:divide-slate-700">
+                        @forelse ($reports as $report)
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-900 transition">
+                                <td class="px-6 py-5 whitespace-nowrap align-top">
+                                    <div class="flex items-center gap-4">
+                                        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white flex items-center justify-center font-extrabold">
+                                            {{ $report->employee ? strtoupper(substr($report->employee->name, 0, 1)) : '?' }}
+                                        </div>
+
+                                        <div>
+                                            <p class="font-extrabold text-slate-900 dark:text-white">
+                                                {{ $report->employee->name ?? '-' }}
+                                            </p>
+
+                                            <p class="text-xs text-slate-500 dark:text-slate-400">
+                                                {{ $report->employee->email ?? '-' }}
+                                            </p>
+                                        </div>
                                     </div>
+                                </td>
 
-                                    <div class="min-w-0">
-                                        <h3 class="font-bold text-gray-900 dark:text-gray-100 truncate">
-                                            {{ $report->employee ? $report->employee->name : '-' }}
-                                        </h3>
-
-                                        <p class="text-sm text-gray-500 dark:text-gray-400">
-                                            {{ $report->created_at->format('d-m-Y H:i') }}
-                                        </p>
-                                    </div>
-                                </div>
-
-                                <div class="mt-5 rounded-2xl bg-gray-50 dark:bg-gray-900 p-4">
-                                    <p class="text-sm text-gray-700 dark:text-gray-300 leading-relaxed break-words whitespace-pre-line">
+                                <td class="px-6 py-5 align-top min-w-[320px]">
+                                    <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
                                         {{ $report->description }}
                                     </p>
-                                </div>
-                            </div>
+                                </td>
 
-                            <div class="flex flex-row lg:flex-col gap-2 shrink-0">
-                                <span class="px-3 py-2 rounded-xl bg-green-100 text-green-700 text-xs font-bold text-center">
-                                    {{ $report->photos->count() > 0 ? $report->photos->count() : ($report->photo ? 1 : 0) }} Foto
-                                </span>
+                                <td class="px-6 py-5 align-top min-w-[260px]">
+                                    @if ($report->photos->count() > 0)
+                                        <div class="flex flex-wrap gap-3">
+                                            @foreach ($report->photos as $photo)
+                                                <div class="w-20">
+                                                    <a href="{{ route('manager.reports.photo-item', $photo) }}"
+                                                       target="_blank"
+                                                       class="block group">
+                                                        <img src="{{ route('manager.reports.photo-item', $photo) }}"
+                                                             alt="Foto report"
+                                                             class="w-20 h-20 rounded-2xl object-cover border border-slate-200 dark:border-slate-700 group-hover:scale-105 transition">
+                                                    </a>
 
-                                <form method="POST"
-                                      action="{{ route('manager.reports.destroy', $report->id) }}"
-                                      onsubmit="return confirm('Yakin ingin menghapus report ini? Semua foto report juga akan dihapus.');">
-                                    @csrf
-                                    @method('DELETE')
-
-                                    <button type="submit"
-                                            class="px-4 py-2 rounded-xl bg-red-600 text-white text-sm font-bold hover:bg-red-700 transition">
-                                        Hapus
-                                    </button>
-                                </form>
-                            </div>
-                        </div>
-
-                        <div class="mt-6">
-                            <h4 class="mb-3 text-sm font-bold text-gray-700 dark:text-gray-200">
-                                Foto Report
-                            </h4>
-
-                            @if ($report->photos->count() > 0)
-                                <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
-                                    @foreach ($report->photos as $photo)
-                                        <div class="rounded-2xl overflow-hidden border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900">
-                                            <a href="{{ route('manager.reports.photo-item', $photo->id) }}" target="_blank">
-                                                <img src="{{ route('manager.reports.photo-item', $photo->id) }}"
-                                                     alt="Foto Report"
-                                                     class="w-full h-28 object-cover hover:opacity-80 transition">
+                                                    <a href="{{ route('manager.reports.photo-item-download', $photo) }}"
+                                                       class="mt-2 block text-center text-xs font-bold text-blue-600 hover:text-blue-700">
+                                                        Download
+                                                    </a>
+                                                </div>
+                                            @endforeach
+                                        </div>
+                                    @elseif ($report->photo)
+                                        <div class="w-20">
+                                            <a href="{{ route('manager.reports.photo', $report) }}"
+                                               target="_blank"
+                                               class="block group">
+                                                <img src="{{ route('manager.reports.photo', $report) }}"
+                                                     alt="Foto report"
+                                                     class="w-20 h-20 rounded-2xl object-cover border border-slate-200 dark:border-slate-700 group-hover:scale-105 transition">
                                             </a>
 
-                                            <div class="p-3 flex items-center justify-between gap-2">
-                                                <a href="{{ route('manager.reports.photo-item', $photo->id) }}"
-                                                   target="_blank"
-                                                   class="text-xs font-semibold text-blue-600 hover:underline">
-                                                    Lihat
-                                                </a>
-
-                                                <a href="{{ route('manager.reports.photo-item-download', $photo->id) }}"
-                                                   class="text-xs font-semibold text-green-600 hover:underline">
-                                                    Download
-                                                </a>
-                                            </div>
+                                            <a href="{{ route('manager.reports.photo-download', $report) }}"
+                                               class="mt-2 block text-center text-xs font-bold text-blue-600 hover:text-blue-700">
+                                                Download
+                                            </a>
                                         </div>
-                                    @endforeach
-                                </div>
-                            @elseif ($report->photo)
-                                <div class="w-40 rounded-2xl overflow-hidden border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900">
-                                    <a href="{{ route('manager.reports.photo', $report->id) }}" target="_blank">
-                                        <img src="{{ route('manager.reports.photo', $report->id) }}"
-                                             alt="Foto Report"
-                                             class="w-full h-32 object-cover hover:opacity-80 transition">
-                                    </a>
+                                    @else
+                                        <span class="inline-flex items-center justify-center px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-bold">
+                                            Tidak ada foto
+                                        </span>
+                                    @endif
+                                </td>
 
-                                    <div class="p-3 flex items-center justify-between gap-2">
-                                        <a href="{{ route('manager.reports.photo', $report->id) }}"
-                                           target="_blank"
-                                           class="text-xs font-semibold text-blue-600 hover:underline">
-                                            Lihat
-                                        </a>
+                                <td class="px-6 py-5 whitespace-nowrap align-top text-sm font-bold text-slate-700 dark:text-slate-300">
+                                    {{ $report->created_at ? $report->created_at->format('d-m-Y H:i') : '-' }}
+                                </td>
 
-                                        <a href="{{ route('manager.reports.photo-download', $report->id) }}"
-                                           class="text-xs font-semibold text-green-600 hover:underline">
-                                            Download
-                                        </a>
+                                <td class="px-6 py-5 whitespace-nowrap align-top text-right">
+                                    <form method="POST"
+                                          action="{{ route('manager.reports.destroy', $report) }}"
+                                          onsubmit="return confirm('Yakin ingin menghapus report ini?')">
+                                        @csrf
+                                        @method('DELETE')
+
+                                        <button type="submit"
+                                                class="inline-flex items-center justify-center px-4 py-2 rounded-xl bg-red-100 text-red-700 text-sm font-bold hover:bg-red-200 transition">
+                                            Hapus
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="5" class="px-6 py-12 text-center">
+                                    <div class="mx-auto w-16 h-16 rounded-3xl bg-blue-50 dark:bg-blue-900/30 flex items-center justify-center mb-4">
+                                        <span class="text-3xl">📝</span>
                                     </div>
-                                </div>
-                            @else
-                                <p class="text-sm text-gray-500 dark:text-gray-400">
-                                    Tidak ada foto.
-                                </p>
-                            @endif
-                        </div>
-                    </div>
-                @empty
-                    <div class="bg-white dark:bg-gray-800 rounded-3xl shadow-sm border border-dashed border-gray-300 dark:border-gray-700 p-10 text-center">
-                        <h3 class="text-lg font-bold text-gray-900 dark:text-gray-100">
-                            Belum ada report
-                        </h3>
 
-                        <p class="mt-2 text-gray-500 dark:text-gray-400">
-                            Report yang dikirim karyawan akan tampil di sini.
-                        </p>
-                    </div>
-                @endforelse
+                                    <h3 class="text-lg font-bold text-slate-900 dark:text-white">
+                                        Data report tidak ditemukan
+                                    </h3>
+
+                                    <p class="mt-2 text-slate-500 dark:text-slate-400">
+                                        Coba ubah kata kunci pencarian, filter karyawan, atau filter tanggal.
+                                    </p>
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
             </div>
 
+            <div class="p-6 border-t border-slate-100 dark:border-slate-700">
+                {{ $reports->links() }}
+            </div>
         </div>
+
     </div>
+</div>
+```
+
 </x-app-layout>

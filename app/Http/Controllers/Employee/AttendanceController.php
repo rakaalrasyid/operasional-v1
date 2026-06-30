@@ -15,9 +15,18 @@ class AttendanceController extends Controller
             ->whereDate('attendance_date', now()->toDateString())
             ->first();
 
+        $attendanceHistory = Attendance::where('employee_id', auth()->id())
+            ->latest()
+            ->take(12)
+            ->get();
+
         $officeLocation = OfficeLocation::first();
 
-        return view('employee.attendances.index', compact('attendance', 'officeLocation'));
+        return view('employee.attendances.index', compact(
+            'attendance',
+            'attendanceHistory',
+            'officeLocation'
+        ));
     }
 
     public function checkIn(Request $request)
@@ -30,7 +39,7 @@ class AttendanceController extends Controller
 
         $officeLocation = OfficeLocation::first();
 
-        if (! $officeLocation) {
+        if (!$officeLocation) {
             return redirect()->route('employee.attendances.index')
                 ->with('error', 'Lokasi kantor belum diatur.');
         }
@@ -58,7 +67,7 @@ class AttendanceController extends Controller
                 ->with('error', 'Kamu sudah absen masuk hari ini.');
         }
 
-        $selfiePath = $request->file('selfie')->store('attendance-selfies', 'supabase');
+        $selfiePath = $request->file('selfie')->store('attendance-selfies', 'public');
 
         Attendance::updateOrCreate(
             [
@@ -75,7 +84,7 @@ class AttendanceController extends Controller
         );
 
         return redirect()->route('employee.attendances.index')
-            ->with('success', 'Absen masuk berhasil. Selfie tersimpan online. Jarak dari kantor sekitar ' . round($distance) . ' meter.');
+            ->with('success', 'Absen masuk berhasil. Jarak dari kantor sekitar ' . round($distance) . ' meter.');
     }
 
     public function checkOut(Request $request)
@@ -88,7 +97,7 @@ class AttendanceController extends Controller
 
         $officeLocation = OfficeLocation::first();
 
-        if (! $officeLocation) {
+        if (!$officeLocation) {
             return redirect()->route('employee.attendances.index')
                 ->with('error', 'Lokasi kantor belum diatur.');
         }
@@ -111,7 +120,7 @@ class AttendanceController extends Controller
             ->whereDate('attendance_date', $today)
             ->first();
 
-        if (! $attendance || ! $attendance->check_in_time) {
+        if (!$attendance || !$attendance->check_in_time) {
             return redirect()->route('employee.attendances.index')
                 ->with('error', 'Kamu belum absen masuk hari ini.');
         }
@@ -121,7 +130,7 @@ class AttendanceController extends Controller
                 ->with('error', 'Kamu sudah absen pulang hari ini.');
         }
 
-        $selfiePath = $request->file('selfie')->store('attendance-selfies', 'supabase');
+        $selfiePath = $request->file('selfie')->store('attendance-selfies', 'public');
 
         $attendance->update([
             'check_out_time' => now()->format('H:i:s'),
@@ -132,7 +141,7 @@ class AttendanceController extends Controller
         ]);
 
         return redirect()->route('employee.attendances.index')
-            ->with('success', 'Absen pulang berhasil. Selfie tersimpan online. Jarak dari kantor sekitar ' . round($distance) . ' meter.');
+            ->with('success', 'Absen pulang berhasil. Jarak dari kantor sekitar ' . round($distance) . ' meter.');
     }
 
     private function calculateDistance($lat1, $lon1, $lat2, $lon2): float

@@ -1,96 +1,273 @@
-<nav x-data="{ open: false }" class="bg-white dark:bg-gray-800 border-b border-gray-100 dark:border-gray-700">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between h-16">
+<nav x-data="{ open: false }">
+    @php
+        $user = Auth::user();
 
-            <div class="flex">
-                <div class="shrink-0 flex items-center">
-                    <a href="{{ route('dashboard') }}" class="font-bold text-xl text-gray-800 dark:text-gray-100">
-                        OPERASIONAL V1
-                    </a>
-                </div>
+        $pendingVerificationCount = 0;
 
-                <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-                    @if (Auth::user()->role === 'manager')
-                        <x-nav-link :href="route('manager.dashboard')" :active="request()->routeIs('manager.dashboard')">
-                            Dashboard
-                        </x-nav-link>
+        if ($user && $user->role === 'admin') {
+            $pendingVerificationCount = \App\Models\User::where('role', 'karyawan')
+                ->where('account_status', 'pending')
+                ->count();
+        }
 
-                        <x-nav-link :href="route('manager.tasks.index')" :active="request()->routeIs('manager.tasks.*')">
-                            Kelola Tugas
-                        </x-nav-link>
+        $adminMenuItems = [
+            [
+                'label' => 'Dashboard',
+                'route' => 'admin.dashboard',
+                'active' => 'admin.dashboard',
+                'icon' => '🏠',
+            ],
+            [
+                'label' => 'Kelola Users',
+                'route' => 'admin.users.index',
+                'active' => 'admin.users.*',
+                'icon' => '👥',
+            ],
+            [
+                'label' => 'Verifikasi Akun',
+                'route' => 'admin.account-verifications.index',
+                'active' => 'admin.account-verifications.*',
+                'icon' => '🔔',
+                'badge' => $pendingVerificationCount,
+            ],
+            [
+                'label' => 'Lokasi Kantor',
+                'route' => 'admin.office-location.edit',
+                'active' => 'admin.office-location.*',
+                'icon' => '📍',
+            ],
+            [
+                'label' => 'Tugas',
+                'route' => 'manager.tasks.index',
+                'active' => 'manager.tasks.*',
+                'icon' => '📋',
+            ],
+            [
+                'label' => 'Report',
+                'route' => 'manager.reports.index',
+                'active' => 'manager.reports.*',
+                'icon' => '📝',
+            ],
+            [
+                'label' => 'Absensi',
+                'route' => 'manager.attendances.index',
+                'active' => 'manager.attendances.*',
+                'icon' => '🕒',
+            ],
+            [
+                'label' => 'Data Karyawan',
+                'route' => 'manager.employees.index',
+                'active' => 'manager.employees.*',
+                'icon' => '🧑‍💼',
+            ],
+        ];
 
-                        <x-nav-link :href="route('manager.reports.index')" :active="request()->routeIs('manager.reports.*')">
-                            Report Karyawan
-                        </x-nav-link>
+        $managerMenuItems = [
+            [
+                'label' => 'Dashboard',
+                'route' => 'manager.dashboard',
+                'active' => 'manager.dashboard',
+                'icon' => '🏠',
+            ],
+            [
+                'label' => 'Kelola Tugas',
+                'route' => 'manager.tasks.index',
+                'active' => 'manager.tasks.*',
+                'icon' => '📋',
+            ],
+            [
+                'label' => 'Report Karyawan',
+                'route' => 'manager.reports.index',
+                'active' => 'manager.reports.*',
+                'icon' => '📝',
+            ],
+            [
+                'label' => 'Absensi Karyawan',
+                'route' => 'manager.attendances.index',
+                'active' => 'manager.attendances.*',
+                'icon' => '📍',
+            ],
+            [
+                'label' => 'Data Karyawan',
+                'route' => 'manager.employees.index',
+                'active' => 'manager.employees.*',
+                'icon' => '👥',
+            ],
+        ];
 
-                        <x-nav-link :href="route('manager.attendances.index')" :active="request()->routeIs('manager.attendances.*')">
-                            Absensi Karyawan
-                        </x-nav-link>
+        $employeeMenuItems = [
+            [
+                'label' => 'Dashboard',
+                'route' => 'employee.dashboard',
+                'active' => 'employee.dashboard',
+                'icon' => '🏠',
+            ],
+            [
+                'label' => 'Tugas Hari Ini',
+                'route' => 'employee.tasks.index',
+                'active' => 'employee.tasks.*',
+                'icon' => '📋',
+            ],
+            [
+                'label' => 'Absensi',
+                'route' => 'employee.attendances.index',
+                'active' => 'employee.attendances.*',
+                'icon' => '📍',
+            ],
+            [
+                'label' => 'Report Kerja',
+                'route' => 'employee.reports.index',
+                'active' => 'employee.reports.*',
+                'icon' => '📝',
+            ],
+        ];
 
-                        <x-nav-link :href="route('manager.employees.index')" :active="request()->routeIs('manager.employees.*')">
-                            Data Karyawan
-                        </x-nav-link>
+        $topMenuItems = [];
 
-                        <x-nav-link :href="route('manager.office-location.edit')" :active="request()->routeIs('manager.office-location.*')">
-                            Lokasi Kantor
-                        </x-nav-link>
-                    @else
-                        <x-nav-link :href="route('employee.dashboard')" :active="request()->routeIs('employee.dashboard')">
-                            Dashboard
-                        </x-nav-link>
+        if ($user && $user->role === 'manager') {
+            $topMenuItems = $managerMenuItems;
+        }
 
-                        <x-nav-link :href="route('employee.tasks.index')" :active="request()->routeIs('employee.tasks.*')">
-                            Tugas Hari Ini
-                        </x-nav-link>
+        if ($user && $user->role === 'karyawan') {
+            $topMenuItems = $employeeMenuItems;
+        }
 
-                        <x-nav-link :href="route('employee.attendances.index')" :active="request()->routeIs('employee.attendances.*')">
-                            Absensi
-                        </x-nav-link>
+        $roleLabel = '-';
 
-                        <x-nav-link :href="route('employee.reports.index')" :active="request()->routeIs('employee.reports.*')">
-                            Report Kerja
-                        </x-nav-link>
-                    @endif
+        if ($user && $user->role === 'manager') {
+            $roleLabel = 'Manager';
+        }
+
+        if ($user && $user->role === 'karyawan') {
+            $roleLabel = 'Karyawan';
+        }
+
+        if ($user && $user->role === 'admin') {
+            $roleLabel = 'Admin';
+        }
+    @endphp
+
+    @if ($user && $user->role === 'admin')
+        <aside class="hidden lg:flex fixed inset-y-0 left-0 z-40 w-72 bg-slate-950 text-white border-r border-slate-800 flex-col">
+            <div class="h-20 px-6 flex items-center border-b border-slate-800">
+                <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-2xl bg-blue-600 text-white flex items-center justify-center font-extrabold shadow-lg shadow-blue-600/30">
+                        OP
+                    </div>
+
+                    <div>
+                        <h1 class="font-extrabold text-lg leading-tight">
+                            OPERASIONAL V1
+                        </h1>
+
+                        <p class="text-xs text-slate-400">
+                            Admin Panel
+                        </p>
+                    </div>
+                </a>
+            </div>
+
+            <div class="px-6 py-6 border-b border-slate-800">
+                <div class="rounded-3xl bg-slate-900 border border-slate-800 p-5">
+                    <div class="flex items-center gap-4">
+                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white flex items-center justify-center font-extrabold text-xl">
+                            {{ strtoupper(substr($user->name ?? 'A', 0, 1)) }}
+                        </div>
+
+                        <div class="min-w-0">
+                            <p class="font-extrabold text-white truncate">
+                                {{ $user->name ?? 'Admin' }}
+                            </p>
+
+                            <p class="text-xs text-slate-400 truncate">
+                                {{ $user->email ?? '-' }}
+                            </p>
+
+                            <span class="mt-2 inline-flex px-3 py-1 rounded-full bg-blue-600/20 text-blue-300 text-xs font-bold">
+                                Admin
+                            </span>
+                        </div>
+                    </div>
                 </div>
             </div>
 
-            <div class="hidden sm:flex sm:items-center sm:ms-6">
-                <x-dropdown align="right" width="48">
-                    <x-slot name="trigger">
-                        <button class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 dark:text-gray-400 bg-white dark:bg-gray-800 hover:text-gray-700 dark:hover:text-gray-300 focus:outline-none transition ease-in-out duration-150">
-                            <div>{{ Auth::user()->name }}</div>
+            <div class="flex-1 overflow-y-auto px-4 py-5">
+                <div class="space-y-2">
+                    @foreach ($adminMenuItems as $item)
+                        <a href="{{ route($item['route']) }}"
+                           class="group flex items-center justify-between gap-3 px-4 py-3 rounded-2xl text-sm font-bold transition
+                                  {{ request()->routeIs($item['active'])
+                                      ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/20'
+                                      : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}">
 
-                            <div class="ms-1">
-                                <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
-                                    <path fill-rule="evenodd"
-                                          d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
-                                          clip-rule="evenodd" />
-                                </svg>
-                            </div>
-                        </button>
-                    </x-slot>
+                            <span class="flex items-center gap-3">
+                                <span class="w-9 h-9 rounded-xl flex items-center justify-center
+                                             {{ request()->routeIs($item['active'])
+                                                 ? 'bg-white/20'
+                                                 : 'bg-slate-900 group-hover:bg-slate-800' }}">
+                                    {{ $item['icon'] }}
+                                </span>
 
-                    <x-slot name="content">
-                        <x-dropdown-link :href="route('profile.edit')">
-                            Profile
-                        </x-dropdown-link>
+                                <span>
+                                    {{ $item['label'] }}
+                                </span>
+                            </span>
 
-                        <form method="POST" action="{{ route('logout') }}">
-                            @csrf
-
-                            <x-dropdown-link :href="route('logout')"
-                                             onclick="event.preventDefault(); this.closest('form').submit();">
-                                Logout
-                            </x-dropdown-link>
-                        </form>
-                    </x-slot>
-                </x-dropdown>
+                            @if (isset($item['badge']) && $item['badge'] > 0)
+                                <span class="inline-flex items-center justify-center min-w-6 h-6 px-2 rounded-full bg-red-500 text-white text-xs font-extrabold">
+                                    {{ $item['badge'] }}
+                                </span>
+                            @endif
+                        </a>
+                    @endforeach
+                </div>
             </div>
 
-            <div class="-me-2 flex items-center sm:hidden">
+            <div class="px-4 py-5 border-t border-slate-800 space-y-2">
+                <a href="{{ route('profile.edit') }}"
+                   class="flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold text-slate-300 hover:bg-slate-900 hover:text-white transition">
+                    <span class="w-9 h-9 rounded-xl bg-slate-900 flex items-center justify-center">
+                        ⚙️
+                    </span>
+
+                    Profile
+                </a>
+
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+
+                    <button type="submit"
+                            class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold text-red-300 hover:bg-red-500/10 hover:text-red-200 transition">
+                        <span class="w-9 h-9 rounded-xl bg-red-500/10 flex items-center justify-center">
+                            🚪
+                        </span>
+
+                        Logout
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <div class="lg:hidden bg-slate-950 border-b border-slate-800 text-white">
+            <div class="px-4 h-16 flex items-center justify-between">
+                <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-blue-600 text-white flex items-center justify-center font-extrabold">
+                        OP
+                    </div>
+
+                    <div>
+                        <h1 class="font-extrabold text-sm leading-tight">
+                            OPERASIONAL V1
+                        </h1>
+
+                        <p class="text-xs text-slate-400">
+                            Admin Panel
+                        </p>
+                    </div>
+                </a>
+
                 <button @click="open = ! open"
-                        class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 dark:text-gray-500 hover:text-gray-500 dark:hover:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-900 focus:outline-none transition duration-150 ease-in-out">
-
+                        class="inline-flex items-center justify-center p-2 rounded-xl text-slate-200 hover:bg-slate-800 transition">
                     <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
                         <path :class="{ 'hidden': open, 'inline-flex': ! open }"
                               class="inline-flex"
@@ -108,81 +285,248 @@
                     </svg>
                 </button>
             </div>
-        </div>
-    </div>
 
-    <div :class="{ 'block': open, 'hidden': ! open }" class="hidden sm:hidden">
-        <div class="pt-2 pb-3 space-y-1">
+            <div :class="{ 'block': open, 'hidden': ! open }" class="hidden border-t border-slate-800">
+                <div class="px-4 py-4 space-y-2">
+                    @foreach ($adminMenuItems as $item)
+                        <a href="{{ route($item['route']) }}"
+                           class="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl text-sm font-bold transition
+                                  {{ request()->routeIs($item['active'])
+                                      ? 'bg-blue-600 text-white'
+                                      : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}">
 
-            @if (Auth::user()->role === 'manager')
-                <x-responsive-nav-link :href="route('manager.dashboard')" :active="request()->routeIs('manager.dashboard')">
-                    Dashboard
-                </x-responsive-nav-link>
+                            <span class="flex items-center gap-3">
+                                <span class="w-9 h-9 rounded-xl bg-slate-900 flex items-center justify-center">
+                                    {{ $item['icon'] }}
+                                </span>
 
-                <x-responsive-nav-link :href="route('manager.tasks.index')" :active="request()->routeIs('manager.tasks.*')">
-                    Kelola Tugas
-                </x-responsive-nav-link>
+                                {{ $item['label'] }}
+                            </span>
 
-                <x-responsive-nav-link :href="route('manager.reports.index')" :active="request()->routeIs('manager.reports.*')">
-                    Report Karyawan
-                </x-responsive-nav-link>
-
-                <x-responsive-nav-link :href="route('manager.attendances.index')" :active="request()->routeIs('manager.attendances.*')">
-                    Absensi Karyawan
-                </x-responsive-nav-link>
-
-                <x-responsive-nav-link :href="route('manager.employees.index')" :active="request()->routeIs('manager.employees.*')">
-                    Data Karyawan
-                </x-responsive-nav-link>
-
-                <x-responsive-nav-link :href="route('manager.office-location.edit')" :active="request()->routeIs('manager.office-location.*')">
-                    Lokasi Kantor
-                </x-responsive-nav-link>
-            @else
-                <x-responsive-nav-link :href="route('employee.dashboard')" :active="request()->routeIs('employee.dashboard')">
-                    Dashboard
-                </x-responsive-nav-link>
-
-                <x-responsive-nav-link :href="route('employee.tasks.index')" :active="request()->routeIs('employee.tasks.*')">
-                    Tugas Hari Ini
-                </x-responsive-nav-link>
-
-                <x-responsive-nav-link :href="route('employee.attendances.index')" :active="request()->routeIs('employee.attendances.*')">
-                    Absensi
-                </x-responsive-nav-link>
-
-                <x-responsive-nav-link :href="route('employee.reports.index')" :active="request()->routeIs('employee.reports.*')">
-                    Report Kerja
-                </x-responsive-nav-link>
-            @endif
-
-        </div>
-
-        <div class="pt-4 pb-1 border-t border-gray-200 dark:border-gray-600">
-            <div class="px-4">
-                <div class="font-medium text-base text-gray-800 dark:text-gray-200">
-                    {{ Auth::user()->name }}
+                            @if (isset($item['badge']) && $item['badge'] > 0)
+                                <span class="inline-flex items-center justify-center min-w-6 h-6 px-2 rounded-full bg-red-500 text-white text-xs font-extrabold">
+                                    {{ $item['badge'] }}
+                                </span>
+                            @endif
+                        </a>
+                    @endforeach
                 </div>
 
-                <div class="font-medium text-sm text-gray-500">
-                    {{ Auth::user()->email }}
+                <div class="px-4 py-4 border-t border-slate-800">
+                    <div class="mb-4">
+                        <p class="font-bold text-white">
+                            {{ $user->name ?? 'Admin' }}
+                        </p>
+
+                        <p class="text-sm text-slate-400">
+                            {{ $user->email ?? '-' }}
+                        </p>
+                    </div>
+
+                    <a href="{{ route('profile.edit') }}"
+                       class="block px-4 py-3 rounded-2xl text-sm font-bold text-slate-300 hover:bg-slate-900 hover:text-white">
+                        Profile
+                    </a>
+
+                    <form method="POST" action="{{ route('logout') }}" class="mt-2">
+                        @csrf
+
+                        <button type="submit"
+                                class="w-full text-left px-4 py-3 rounded-2xl text-sm font-bold text-red-300 hover:bg-red-500/10">
+                            Logout
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    @else
+        <div class="sticky top-0 z-40 bg-white/85 dark:bg-slate-950/85 backdrop-blur-xl border-b border-slate-200/80 dark:border-slate-800/80 shadow-sm">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="h-20 flex items-center justify-between gap-4">
+                    <div class="flex items-center gap-4">
+                        <a href="{{ route('dashboard') }}" class="flex items-center gap-3">
+                            <div class="relative">
+                                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-700 text-white flex items-center justify-center font-extrabold shadow-lg shadow-blue-600/25">
+                                    OP
+                                </div>
+
+                                <span class="absolute -right-1 -bottom-1 w-4 h-4 rounded-full bg-green-500 border-2 border-white dark:border-slate-950"></span>
+                            </div>
+
+                            <div class="hidden sm:block">
+                                <h1 class="font-extrabold text-lg text-slate-900 dark:text-white leading-tight">
+                                    OPERASIONAL V1
+                                </h1>
+
+                                <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                                    {{ $roleLabel }} Workspace
+                                </p>
+                            </div>
+                        </a>
+                    </div>
+
+                    <div class="hidden xl:flex items-center justify-center flex-1">
+                        <div class="inline-flex items-center gap-2 p-2 rounded-3xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                            @foreach ($topMenuItems as $item)
+                                <a href="{{ route($item['route']) }}"
+                                   class="inline-flex items-center gap-2 px-4 py-3 rounded-2xl text-sm font-extrabold transition duration-200
+                                          {{ request()->routeIs($item['active'])
+                                              ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/20'
+                                              : 'text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 hover:text-blue-600 dark:hover:text-white' }}">
+                                    <span>
+                                        {{ $item['icon'] }}
+                                    </span>
+
+                                    <span>
+                                        {{ $item['label'] }}
+                                    </span>
+                                </a>
+                            @endforeach
+                        </div>
+                    </div>
+
+                    <div class="hidden sm:flex items-center gap-3">
+                        @if ($user && $user->role === 'karyawan')
+                            <a href="{{ route('employee.attendances.index') }}"
+                               class="hidden lg:inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-orange-500 text-white text-sm font-extrabold hover:bg-orange-600 transition duration-200 hover:-translate-y-0.5 shadow-lg shadow-orange-500/20">
+                                <span>📍</span>
+                                Absensi
+                            </a>
+                        @endif
+
+                        <x-dropdown align="right" width="56">
+                            <x-slot name="trigger">
+                                <button class="inline-flex items-center gap-3 px-3 py-2 rounded-2xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-200 dark:hover:bg-slate-800 transition">
+                                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white flex items-center justify-center font-extrabold">
+                                        {{ strtoupper(substr($user->name ?? 'U', 0, 1)) }}
+                                    </div>
+
+                                    <div class="hidden lg:block text-left">
+                                        <p class="text-sm font-extrabold text-slate-900 dark:text-white leading-tight">
+                                            {{ $user->name ?? 'User' }}
+                                        </p>
+
+                                        <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 leading-tight">
+                                            {{ $roleLabel }}
+                                        </p>
+                                    </div>
+
+                                    <svg class="h-4 w-4 text-slate-500 dark:text-slate-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m19 9-7 7-7-7" />
+                                    </svg>
+                                </button>
+                            </x-slot>
+
+                            <x-slot name="content">
+                                <div class="px-4 py-4 border-b border-slate-100 dark:border-slate-700">
+                                    <p class="font-extrabold text-slate-900 dark:text-white">
+                                        {{ $user->name ?? 'User' }}
+                                    </p>
+
+                                    <p class="text-sm text-slate-500 dark:text-slate-400">
+                                        {{ $user->email ?? '-' }}
+                                    </p>
+
+                                    <span class="mt-3 inline-flex px-3 py-1 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-200 text-xs font-bold">
+                                        {{ $roleLabel }}
+                                    </span>
+                                </div>
+
+                                <x-dropdown-link :href="route('profile.edit')">
+                                    Profile
+                                </x-dropdown-link>
+
+                                <form method="POST" action="{{ route('logout') }}">
+                                    @csrf
+
+                                    <x-dropdown-link :href="route('logout')"
+                                                     onclick="event.preventDefault(); this.closest('form').submit();">
+                                        Logout
+                                    </x-dropdown-link>
+                                </form>
+                            </x-slot>
+                        </x-dropdown>
+                    </div>
+
+                    <div class="flex items-center gap-2 xl:hidden">
+                        <button @click="open = ! open"
+                                class="inline-flex items-center justify-center p-3 rounded-2xl text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 transition">
+                            <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
+                                <path :class="{ 'hidden': open, 'inline-flex': ! open }"
+                                      class="inline-flex"
+                                      stroke-linecap="round"
+                                      stroke-linejoin="round"
+                                      stroke-width="2"
+                                      d="M4 6h16M4 12h16M4 18h16" />
+
+                                <path :class="{ 'hidden': ! open, 'inline-flex': open }"
+                                      class="hidden"
+                                      stroke-linecap="round"
+                                      stroke-linejoin="round"
+                                      stroke-width="2"
+                                      d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
                 </div>
             </div>
 
-            <div class="mt-3 space-y-1">
-                <x-responsive-nav-link :href="route('profile.edit')">
-                    Profile
-                </x-responsive-nav-link>
+            <div :class="{ 'block': open, 'hidden': ! open }" class="hidden xl:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-3">
+                    @foreach ($topMenuItems as $item)
+                        <a href="{{ route($item['route']) }}"
+                           class="flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-extrabold transition
+                                  {{ request()->routeIs($item['active'])
+                                      ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/20'
+                                      : 'text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800' }}">
+                            <span class="w-10 h-10 rounded-xl flex items-center justify-center
+                                         {{ request()->routeIs($item['active'])
+                                             ? 'bg-white/20'
+                                             : 'bg-white dark:bg-slate-800' }}">
+                                {{ $item['icon'] }}
+                            </span>
 
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
+                            <span>
+                                {{ $item['label'] }}
+                            </span>
+                        </a>
+                    @endforeach
 
-                    <x-responsive-nav-link :href="route('logout')"
-                                           onclick="event.preventDefault(); this.closest('form').submit();">
-                        Logout
-                    </x-responsive-nav-link>
-                </form>
+                    <div class="pt-4 border-t border-slate-200 dark:border-slate-800">
+                        <div class="flex items-center gap-4 px-4 py-3 rounded-2xl bg-slate-100 dark:bg-slate-900">
+                            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white flex items-center justify-center font-extrabold">
+                                {{ strtoupper(substr($user->name ?? 'U', 0, 1)) }}
+                            </div>
+
+                            <div class="min-w-0">
+                                <p class="font-extrabold text-slate-900 dark:text-white truncate">
+                                    {{ $user->name ?? 'User' }}
+                                </p>
+
+                                <p class="text-sm text-slate-500 dark:text-slate-400 truncate">
+                                    {{ $user->email ?? '-' }}
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3 mt-3">
+                            <a href="{{ route('profile.edit') }}"
+                               class="inline-flex items-center justify-center px-4 py-3 rounded-2xl bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-300 text-sm font-extrabold hover:bg-slate-200 dark:hover:bg-slate-800 transition">
+                                Profile
+                            </a>
+
+                            <form method="POST" action="{{ route('logout') }}">
+                                @csrf
+
+                                <button type="submit"
+                                        class="w-full inline-flex items-center justify-center px-4 py-3 rounded-2xl bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-200 text-sm font-extrabold hover:bg-red-100 dark:hover:bg-red-900/40 transition">
+                                    Logout
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
-    </div>
+    @endif
 </nav>

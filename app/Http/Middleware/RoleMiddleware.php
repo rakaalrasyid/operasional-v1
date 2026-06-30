@@ -16,8 +16,9 @@ class RoleMiddleware
         }
 
         $user = Auth::user();
+        $allowedRoles = explode('|', $role);
 
-        if ($user->role !== $role) {
+        if (! in_array($user->role, $allowedRoles, true)) {
             abort(403, 'Akses ditolak.');
         }
 

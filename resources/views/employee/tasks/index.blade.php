@@ -3,164 +3,414 @@
         @keyframes fadeUp {
             from {
                 opacity: 0;
-                transform: translateY(24px);
+                transform: translateY(18px);
             }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+
+```
+        to {
+            opacity: 1;
+            transform: translateY(0);
         }
+    }
 
-        @keyframes floatSoft {
-            0%, 100% {
-                transform: translateY(0);
-            }
-            50% {
-                transform: translateY(-10px);
-            }
-        }
+    .animate-fade-up {
+        animation: fadeUp 0.55s ease-out both;
+    }
+</style>
 
-        .animate-fade-up {
-            animation: fadeUp 0.7s ease-out both;
-        }
+<x-slot name="header">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+            <h2 class="font-extrabold text-2xl text-gray-800 dark:text-gray-100 leading-tight">
+                Tugas Hari Ini
+            </h2>
 
-        .animate-float-soft {
-            animation: floatSoft 5s ease-in-out infinite;
-        }
-    </style>
-
-    <x-slot name="header">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <div>
-                <h2 class="font-extrabold text-2xl text-gray-800 dark:text-gray-100 leading-tight">
-                    Tugas Hari Ini
-                </h2>
-
-                <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                    Lihat daftar tugas yang diberikan manager untuk hari ini.
-                </p>
-            </div>
-
-            <a href="{{ route('employee.dashboard') }}"
-               class="inline-flex items-center justify-center px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-bold hover:bg-blue-700 transition duration-200 hover:-translate-y-1">
-                Kembali ke Dashboard
-            </a>
+            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                Lihat tugas hari ini, ubah status pengerjaan, dan cek detail tugas kamu.
+            </p>
         </div>
-    </x-slot>
 
-    <div class="py-6">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 px-4">
+        <a href="{{ route('employee.dashboard') }}"
+           class="inline-flex items-center justify-center px-4 py-2 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 transition">
+            Dashboard
+        </a>
+    </div>
+</x-slot>
 
-            {{-- HERO --}}
-            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-blue-600 via-indigo-700 to-slate-950 p-8 sm:p-10 text-white shadow-2xl animate-fade-up">
-                <div class="absolute -top-24 -right-24 w-72 h-72 bg-cyan-400 rounded-full blur-3xl opacity-30 animate-float-soft"></div>
-                <div class="absolute -bottom-24 -left-24 w-72 h-72 bg-indigo-400 rounded-full blur-3xl opacity-30 animate-float-soft" style="animation-delay: 1.2s;"></div>
+<div class="py-6 bg-slate-100 dark:bg-slate-950 min-h-screen">
+    <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 px-4">
 
-                <div class="relative flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+        @if (session('success'))
+            <div class="mb-5 p-4 rounded-2xl bg-green-50 text-green-700 border border-green-200 shadow-sm animate-fade-up">
+                {{ session('success') }}
+            </div>
+        @endif
+
+        @if (session('error'))
+            <div class="mb-5 p-4 rounded-2xl bg-red-50 text-red-700 border border-red-200 shadow-sm animate-fade-up">
+                {{ session('error') }}
+            </div>
+        @endif
+
+        @if ($errors->any())
+            <div class="mb-5 p-4 rounded-2xl bg-red-50 text-red-700 border border-red-200 shadow-sm animate-fade-up">
+                <p class="font-bold mb-2">
+                    Ada data yang belum sesuai:
+                </p>
+
+                <ul class="list-disc list-inside text-sm space-y-1">
+                    @foreach ($errors->all() as $error)
+                        <li>
+                            {{ $error }}
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-5 animate-fade-up">
+            <div class="bg-white dark:bg-gray-800 rounded-3xl p-6 shadow-sm border border-slate-100 dark:border-slate-700">
+                <p class="text-sm text-slate-500 dark:text-slate-400">
+                    Total Tugas
+                </p>
+
+                <h3 class="mt-2 text-4xl font-extrabold text-slate-900 dark:text-white">
+                    {{ $totalTasks }}
+                </h3>
+            </div>
+
+            <div class="bg-white dark:bg-gray-800 rounded-3xl p-6 shadow-sm border border-slate-100 dark:border-slate-700">
+                <p class="text-sm text-slate-500 dark:text-slate-400">
+                    Tugas Hari Ini
+                </p>
+
+                <h3 class="mt-2 text-4xl font-extrabold text-blue-600">
+                    {{ $totalTodayTasks }}
+                </h3>
+            </div>
+
+            <div class="bg-white dark:bg-gray-800 rounded-3xl p-6 shadow-sm border border-slate-100 dark:border-slate-700">
+                <p class="text-sm text-slate-500 dark:text-slate-400">
+                    Pending
+                </p>
+
+                <h3 class="mt-2 text-4xl font-extrabold text-yellow-500">
+                    {{ $totalPendingTasks }}
+                </h3>
+            </div>
+
+            <div class="bg-white dark:bg-gray-800 rounded-3xl p-6 shadow-sm border border-slate-100 dark:border-slate-700">
+                <p class="text-sm text-slate-500 dark:text-slate-400">
+                    Proses
+                </p>
+
+                <h3 class="mt-2 text-4xl font-extrabold text-indigo-600">
+                    {{ $totalProcessTasks }}
+                </h3>
+            </div>
+
+            <div class="bg-white dark:bg-gray-800 rounded-3xl p-6 shadow-sm border border-slate-100 dark:border-slate-700">
+                <p class="text-sm text-slate-500 dark:text-slate-400">
+                    Selesai
+                </p>
+
+                <h3 class="mt-2 text-4xl font-extrabold text-green-600">
+                    {{ $totalCompletedTasks }}
+                </h3>
+            </div>
+        </div>
+
+        <div class="mt-6 bg-white dark:bg-gray-800 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-700 overflow-hidden animate-fade-up">
+            <div class="p-6 border-b border-slate-100 dark:border-slate-700">
+                <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
                     <div>
-                        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 border border-white/10 text-sm text-blue-100">
-                            <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
-                            OPERASIONAL V1
-                        </div>
+                        <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">
+                            Tugas Khusus Hari Ini
+                        </h3>
 
-                        <h1 class="mt-6 text-3xl sm:text-4xl font-extrabold leading-tight">
-                            Fokus pada tugas kerja hari ini.
-                        </h1>
-
-                        <p class="mt-4 text-blue-100 leading-relaxed max-w-2xl">
-                            Semua tugas yang diberikan manager untuk hari ini akan tampil di halaman ini.
-                            Kerjakan sesuai instruksi, lalu kirim report kerja setelah selesai.
+                        <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                            Kamu bisa langsung mengubah status atau membuka detail tugas.
                         </p>
                     </div>
 
-                    <div class="rounded-3xl bg-white/10 border border-white/10 p-6 min-w-[220px] hover:bg-white/20 transition duration-300">
-                        <p class="text-sm text-blue-100">
-                            Total Tugas Hari Ini
-                        </p>
-
-                        <h3 class="mt-2 text-5xl font-extrabold">
-                            {{ $tasks->count() }}
-                        </h3>
+                    <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">
+                        <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+                        {{ $todayTasks->count() }} Tugas Hari Ini
                     </div>
                 </div>
             </div>
 
-            {{-- CONTENT --}}
-            <div class="mt-6 bg-white dark:bg-gray-800 rounded-3xl shadow-sm border border-gray-100 dark:border-gray-700 p-6 animate-fade-up" style="animation-delay: .15s;">
-                <div class="flex items-center justify-between mb-6">
-                    <div>
-                        <h3 class="text-lg font-extrabold text-gray-900 dark:text-gray-100">
-                            Daftar Tugas
-                        </h3>
-
-                        <p class="text-sm text-gray-500 dark:text-gray-400">
-                            Tugas yang tampil hanya tugas dengan tanggal hari ini.
-                        </p>
-                    </div>
-                </div>
-
-                <div class="space-y-4">
-                    @forelse ($tasks as $task)
-                        <div class="group rounded-3xl border border-gray-100 dark:border-gray-700 p-6 hover:bg-gray-50 dark:hover:bg-gray-900 hover:-translate-y-1 hover:shadow-xl transition duration-300">
-                            <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-5">
-                                <div class="flex gap-4">
-                                    <div class="w-14 h-14 rounded-2xl bg-blue-50 dark:bg-blue-900/30 flex items-center justify-center shrink-0 group-hover:scale-110 transition duration-300">
-                                        <svg class="w-7 h-7 text-blue-600 dark:text-blue-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-                                        </svg>
-                                    </div>
-
+            <div class="p-6">
+                @if ($todayTasks->count() > 0)
+                    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+                        @foreach ($todayTasks as $todayTask)
+                            <div class="rounded-3xl border border-slate-100 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 p-5 hover:-translate-y-1 hover:shadow-lg transition">
+                                <div class="flex items-start justify-between gap-3">
                                     <div>
-                                        <h4 class="text-lg font-extrabold text-gray-900 dark:text-gray-100">
-                                            {{ $task->title }}
+                                        <h4 class="font-extrabold text-slate-900 dark:text-white">
+                                            {{ $todayTask->title }}
                                         </h4>
 
-                                        <p class="mt-2 text-gray-600 dark:text-gray-300 leading-relaxed">
-                                            {{ $task->description }}
+                                        <p class="mt-2 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                                            {{ $todayTask->description }}
                                         </p>
-
-                                        <div class="mt-4 flex flex-wrap items-center gap-3">
-                                            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 text-sm">
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3.75 8.25h16.5M4.5 6.75h15A1.5 1.5 0 0 1 21 8.25v10.5A1.5 1.5 0 0 1 19.5 20.25h-15A1.5 1.5 0 0 1 3 18.75V8.25A1.5 1.5 0 0 1 4.5 6.75Z" />
-                                                </svg>
-
-                                                {{ \Carbon\Carbon::parse($task->task_date)->format('d-m-Y') }}
-                                            </div>
-
-                                            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-yellow-100 text-yellow-700 text-sm font-semibold">
-                                                {{ $task->status }}
-                                            </div>
-                                        </div>
                                     </div>
+
+                                    @if ($todayTask->status === 'selesai')
+                                        <span class="px-3 py-1 rounded-full bg-green-100 text-green-700 text-xs font-bold">
+                                            Selesai
+                                        </span>
+                                    @elseif ($todayTask->status === 'proses')
+                                        <span class="px-3 py-1 rounded-full bg-blue-100 text-blue-700 text-xs font-bold">
+                                            Proses
+                                        </span>
+                                    @else
+                                        <span class="px-3 py-1 rounded-full bg-yellow-100 text-yellow-700 text-xs font-bold">
+                                            Pending
+                                        </span>
+                                    @endif
                                 </div>
 
-                                <a href="{{ route('employee.reports.index') }}"
-                                   class="inline-flex items-center justify-center px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700 transition duration-200 hover:-translate-y-1">
-                                    Kirim Report
+                                <div class="mt-5 pt-4 border-t border-slate-200 dark:border-slate-700 text-sm text-slate-500 dark:text-slate-400">
+                                    <p>
+                                        Manager:
+                                        <span class="font-bold text-slate-700 dark:text-slate-200">
+                                            {{ $todayTask->manager->name ?? '-' }}
+                                        </span>
+                                    </p>
+
+                                    <p class="mt-1">
+                                        Tanggal:
+                                        <span class="font-bold text-slate-700 dark:text-slate-200">
+                                            {{ $todayTask->task_date ? \Carbon\Carbon::parse($todayTask->task_date)->format('d-m-Y') : '-' }}
+                                        </span>
+                                    </p>
+                                </div>
+
+                                <form method="POST"
+                                      action="{{ route('employee.tasks.update-status', $todayTask) }}"
+                                      class="mt-5 pt-4 border-t border-slate-200 dark:border-slate-700">
+                                    @csrf
+                                    @method('PATCH')
+
+                                    <label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-2">
+                                        Ubah Status
+                                    </label>
+
+                                    <div class="flex flex-col sm:flex-row gap-2">
+                                        <select name="status"
+                                                class="w-full rounded-2xl border-slate-300 dark:border-slate-700 dark:bg-slate-950 dark:text-white focus:border-blue-500 focus:ring-blue-500">
+                                            <option value="pending" {{ $todayTask->status === 'pending' ? 'selected' : '' }}>
+                                                Pending
+                                            </option>
+
+                                            <option value="proses" {{ $todayTask->status === 'proses' ? 'selected' : '' }}>
+                                                Proses
+                                            </option>
+
+                                            <option value="selesai" {{ $todayTask->status === 'selesai' ? 'selected' : '' }}>
+                                                Selesai
+                                            </option>
+                                        </select>
+
+                                        <button type="submit"
+                                                class="inline-flex items-center justify-center px-4 py-2 rounded-2xl bg-blue-600 text-white text-sm font-bold hover:bg-blue-700 transition">
+                                            Simpan
+                                        </button>
+                                    </div>
+                                </form>
+
+                                <a href="{{ route('employee.tasks.show', $todayTask) }}"
+                                   class="mt-3 w-full inline-flex items-center justify-center px-4 py-2 rounded-2xl bg-slate-900 text-white text-sm font-bold hover:bg-slate-800 transition">
+                                    Detail Tugas
                                 </a>
                             </div>
+                        @endforeach
+                    </div>
+                @else
+                    <div class="py-10 text-center">
+                        <div class="mx-auto w-16 h-16 rounded-3xl bg-blue-50 dark:bg-blue-900/30 flex items-center justify-center mb-4">
+                            <span class="text-3xl">📋</span>
                         </div>
-                    @empty
-                        <div class="rounded-3xl border border-dashed border-gray-300 dark:border-gray-700 p-10 text-center">
-                            <div class="mx-auto w-16 h-16 rounded-3xl bg-blue-50 dark:bg-blue-900/30 flex items-center justify-center">
-                                <svg class="w-8 h-8 text-blue-600 dark:text-blue-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-                                </svg>
-                            </div>
 
-                            <h3 class="mt-5 text-lg font-extrabold text-gray-900 dark:text-gray-100">
-                                Belum ada tugas hari ini
-                            </h3>
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-white">
+                            Tidak ada tugas hari ini
+                        </h3>
 
-                            <p class="mt-2 text-gray-500 dark:text-gray-400">
-                                Jika manager memberikan tugas untuk hari ini, tugas akan muncul di sini.
-                            </p>
-                        </div>
-                    @endforelse
+                        <p class="mt-2 text-slate-500 dark:text-slate-400">
+                            Jika manager memberi tugas baru, tugas akan muncul di sini.
+                        </p>
+                    </div>
+                @endif
+            </div>
+        </div>
+
+        <div class="mt-6 bg-white dark:bg-gray-800 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-700 overflow-hidden animate-fade-up">
+            <div class="p-6 border-b border-slate-100 dark:border-slate-700">
+                <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                    <div>
+                        <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">
+                            Riwayat Tugas
+                        </h3>
+
+                        <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                            Menampilkan semua riwayat tugas kamu.
+                        </p>
+                    </div>
+
+                    <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-100 text-slate-700 text-sm font-bold">
+                        <span class="w-2 h-2 rounded-full bg-slate-500"></span>
+                        Semua Tugas Saya
+                    </div>
                 </div>
             </div>
 
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-slate-100 dark:divide-slate-700">
+                    <thead class="bg-slate-50 dark:bg-slate-900">
+                        <tr>
+                            <th class="px-6 py-4 text-left text-xs font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                                Tugas
+                            </th>
+
+                            <th class="px-6 py-4 text-left text-xs font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                                Manager
+                            </th>
+
+                            <th class="px-6 py-4 text-left text-xs font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                                Tanggal
+                            </th>
+
+                            <th class="px-6 py-4 text-left text-xs font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                                Status
+                            </th>
+
+                            <th class="px-6 py-4 text-right text-xs font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                                Aksi
+                            </th>
+                        </tr>
+                    </thead>
+
+                    <tbody class="bg-white dark:bg-gray-800 divide-y divide-slate-100 dark:divide-slate-700">
+                        @forelse ($tasks as $task)
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-900 transition">
+                                <td class="px-6 py-5 align-top min-w-[320px]">
+                                    <p class="font-extrabold text-slate-900 dark:text-white">
+                                        {{ $task->title }}
+                                    </p>
+
+                                    <p class="mt-1 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                                        {{ $task->description }}
+                                    </p>
+
+                                    <p class="mt-2 text-xs text-slate-400">
+                                        Dibuat: {{ $task->created_at ? $task->created_at->format('d-m-Y H:i') : '-' }}
+                                    </p>
+                                </td>
+
+                                <td class="px-6 py-5 whitespace-nowrap align-top">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center font-extrabold">
+                                            {{ $task->manager ? strtoupper(substr($task->manager->name, 0, 1)) : '?' }}
+                                        </div>
+
+                                        <div>
+                                            <p class="font-bold text-slate-900 dark:text-white">
+                                                {{ $task->manager->name ?? '-' }}
+                                            </p>
+
+                                            <p class="text-xs text-slate-500 dark:text-slate-400">
+                                                {{ $task->manager->email ?? '-' }}
+                                            </p>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td class="px-6 py-5 whitespace-nowrap align-top text-sm font-bold text-slate-700 dark:text-slate-300">
+                                    {{ $task->task_date ? \Carbon\Carbon::parse($task->task_date)->format('d-m-Y') : '-' }}
+                                </td>
+
+                                <td class="px-6 py-5 whitespace-nowrap align-top">
+                                    @if ($task->status === 'selesai')
+                                        <span class="px-3 py-1 rounded-full bg-green-100 text-green-700 text-xs font-bold">
+                                            Selesai
+                                        </span>
+                                    @elseif ($task->status === 'proses')
+                                        <span class="px-3 py-1 rounded-full bg-blue-100 text-blue-700 text-xs font-bold">
+                                            Proses
+                                        </span>
+                                    @else
+                                        <span class="px-3 py-1 rounded-full bg-yellow-100 text-yellow-700 text-xs font-bold">
+                                            Pending
+                                        </span>
+                                    @endif
+                                </td>
+
+                                <td class="px-6 py-5 whitespace-nowrap align-top text-right">
+                                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-2">
+                                        <a href="{{ route('employee.tasks.show', $task) }}"
+                                           class="inline-flex items-center justify-center px-4 py-2 rounded-xl bg-slate-900 text-white text-sm font-bold hover:bg-slate-800 transition">
+                                            Detail
+                                        </a>
+
+                                        <form method="POST"
+                                              action="{{ route('employee.tasks.update-status', $task) }}">
+                                            @csrf
+                                            @method('PATCH')
+
+                                            <div class="flex flex-col sm:flex-row gap-2">
+                                                <select name="status"
+                                                        class="w-full rounded-xl border-slate-300 dark:border-slate-700 dark:bg-slate-900 dark:text-white text-sm focus:border-blue-500 focus:ring-blue-500">
+                                                    <option value="pending" {{ $task->status === 'pending' ? 'selected' : '' }}>
+                                                        Pending
+                                                    </option>
+
+                                                    <option value="proses" {{ $task->status === 'proses' ? 'selected' : '' }}>
+                                                        Proses
+                                                    </option>
+
+                                                    <option value="selesai" {{ $task->status === 'selesai' ? 'selected' : '' }}>
+                                                        Selesai
+                                                    </option>
+                                                </select>
+
+                                                <button type="submit"
+                                                        class="inline-flex items-center justify-center px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-bold hover:bg-blue-700 transition">
+                                                    Simpan
+                                                </button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="5" class="px-6 py-12 text-center">
+                                    <div class="mx-auto w-16 h-16 rounded-3xl bg-blue-50 dark:bg-blue-900/30 flex items-center justify-center mb-4">
+                                        <span class="text-3xl">📋</span>
+                                    </div>
+
+                                    <h3 class="text-lg font-bold text-slate-900 dark:text-white">
+                                        Belum ada tugas
+                                    </h3>
+
+                                    <p class="mt-2 text-slate-500 dark:text-slate-400">
+                                        Tugas yang diberikan manager akan muncul di sini.
+                                    </p>
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="p-6 border-t border-slate-100 dark:border-slate-700">
+                {{ $tasks->links() }}
+            </div>
         </div>
+
     </div>
+</div>
+```
+
 </x-app-layout>

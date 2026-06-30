@@ -3,67 +3,53 @@
 namespace App\Http\Controllers\Manager;
 
 use App\Http\Controllers\Controller;
-use App\Models\Attendance;
 use App\Models\User;
-use App\Models\WorkReport;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Http\Request;
 
 class EmployeeController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $employees = User::where('role', 'karyawan')
+        $search = $request->query('search');
+        $status = $request->query('status');
+
+        $employees = User::where('role', User::ROLE_EMPLOYEE)
+            ->when($search, function ($query) use ($search) {
+                $query->where(function ($subQuery) use ($search) {
+                    $subQuery->where('name', 'like', '%' . $search . '%')
+                        ->orWhere('email', 'like', '%' . $search . '%');
+                });
+            })
+            ->when($status, function ($query) use ($status) {
+                $query->where('account_status', $status);
+            })
             ->latest()
-            ->get();
+            ->paginate(10)
+            ->withQueryString();
 
-        return view('manager.employees.index', compact('employees'));
-    }
+        $totalEmployees = User::where('role', User::ROLE_EMPLOYEE)
+            ->count();
 
-    public function destroy(User $employee)
-    {
-        if ($employee->role !== 'karyawan') {
-            return redirect()->route('manager.employees.index')
-                ->with('error', 'Akun ini bukan akun karyawan.');
-        }
+        $activeEmployees = User::where('role', User::ROLE_EMPLOYEE)
+            ->where('account_status', User::STATUS_APPROVED)
+            ->count();
 
-        $reports = WorkReport::with('photos')
-            ->where('employee_id', $employee->id)
-            ->get();
+        $pendingEmployees = User::where('role', User::ROLE_EMPLOYEE)
+            ->where('account_status', User::STATUS_PENDING)
+            ->count();
 
-        foreach ($reports as $report) {
-            foreach ($report->photos as $photo) {
-                if ($photo->photo && Storage::disk('public')->exists($photo->photo)) {
-                    Storage::disk('public')->delete($photo->photo);
-                }
-            }
+        $rejectedEmployees = User::where('role', User::ROLE_EMPLOYEE)
+            ->where('account_status', User::STATUS_REJECTED)
+            ->count();
 
-            if ($report->photo && Storage::disk('public')->exists($report->photo)) {
-                Storage::disk('public')->delete($report->photo);
-            }
-
-            $report->photos()->delete();
-            $report->delete();
-        }
-
-        $attendances = Attendance::where('employee_id', $employee->id)->get();
-
-        foreach ($attendances as $attendance) {
-            if ($attendance->check_in_selfie && Storage::disk('public')->exists($attendance->check_in_selfie)) {
-                Storage::disk('public')->delete($attendance->check_in_selfie);
-            }
-
-            if ($attendance->check_out_selfie && Storage::disk('public')->exists($attendance->check_out_selfie)) {
-                Storage::disk('public')->delete($attendance->check_out_selfie);
-            }
-
-            $attendance->delete();
-        }
-
-        $employeeName = $employee->name;
-
-        $employee->delete();
-
-        return redirect()->route('manager.employees.index')
-            ->with('success', 'Akun karyawan ' . $employeeName . ' berhasil dihapus.');
+        return view('manager.employees.index', compact(
+            'employees',
+            'totalEmployees',
+            'activeEmployees',
+            'pendingEmployees',
+            'rejectedEmployees',
+            'search',
+            'status'
+        ));
     }
 }

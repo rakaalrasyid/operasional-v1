@@ -178,6 +178,24 @@
                 @csrf
 
                 <div class="transition duration-300 hover:-translate-y-0.5">
+                    <x-input-label for="role" value="Pilih Role" class="text-gray-700 font-semibold" />
+
+                    <div class="mt-2">
+                        <select
+                            id="role"
+                            name="role"
+                            class="block w-full rounded-xl border border-gray-300 bg-white py-3 px-4 text-gray-700 focus:border-blue-500 focus:ring-blue-500 transition duration-200 focus:shadow-lg focus:shadow-blue-500/10"
+                        >
+                            <option value="karyawan" {{ old('role', 'karyawan') === 'karyawan' ? 'selected' : '' }}>Karyawan</option>
+                            <option value="manager" {{ old('role') === 'manager' ? 'selected' : '' }}>Manager</option>
+                            <option value="admin" {{ old('role') === 'admin' ? 'selected' : '' }}>Admin</option>
+                        </select>
+                    </div>
+
+                    <x-input-error :messages="$errors->get('role')" class="mt-2" />
+                </div>
+
+                <div class="transition duration-300 hover:-translate-y-0.5">
                     <x-input-label for="email" value="Email" class="text-gray-700 font-semibold" />
 
                     <div class="mt-2 relative group">
